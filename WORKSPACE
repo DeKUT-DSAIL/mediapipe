@@ -271,6 +271,9 @@ http_archive(
         # (tensorflow/lite/build_def.bzl) where link_extra_lib is duplicated when rules_cc has
         # a version-suffixed canonical name (e.g., under single_version_override or complex dependency graphs).
         "@//third_party:org_tensorflow_combine_cc_tests_link_extra_lib.diff",
+        # GitHub updated gzip headers for archived commits, changing llvm-raw's tarball SHA-256
+        # while mirror.tensorflow.org returns 404.
+        "@//third_party:org_tensorflow_llvm_raw_sha256.diff",
     ],
     sha256 = _TENSORFLOW_SHA256,
     strip_prefix = "tensorflow-%s" % _TENSORFLOW_GIT_COMMIT,
