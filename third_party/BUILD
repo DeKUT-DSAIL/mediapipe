@@ -27,6 +27,7 @@ package(default_visibility = ["//visibility:public"])
 exports_files([
     "LICENSE",
     "emsdk_link_wrapper_cmake.diff",
+    "litert_arm64_dotprod.diff",
     "org_tensorflow_llvm_raw_sha256.diff",
     "rules_swift_windows_optional.diff",
     "requirements_lock.txt",

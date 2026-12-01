@@ -1,0 +1,30 @@
+diff --git a/tflite/kernels/internal/optimized/4bit/neon_fully_connected_aarch64_sdot.cc b/tflite/kernels/internal/optimized/4bit/neon_fully_connected_aarch64_sdot.cc
+--- a/tflite/kernels/internal/optimized/4bit/neon_fully_connected_aarch64_sdot.cc
++++ b/tflite/kernels/internal/optimized/4bit/neon_fully_connected_aarch64_sdot.cc
+@@ -22,7 +22,11 @@
+ #include "tflite/kernels/internal/cppmath.h"
+ #include "tflite/kernels/internal/optimized/4bit/neon_fully_connected_impl.h"
+ 
++#if defined(__clang__)
+ #define DOTPROD_ATTRIBUTE __attribute__((target("dotprod")))
++#else
++#define DOTPROD_ATTRIBUTE __attribute__((target("+dotprod")))
++#endif
+ 
+ namespace tflite {
+ namespace optimized_4bit {
+diff --git a/tflite/kernels/internal/optimized/4bit/neon_fully_connected_arm32_sdot.cc b/tflite/kernels/internal/optimized/4bit/neon_fully_connected_arm32_sdot.cc
+--- a/tflite/kernels/internal/optimized/4bit/neon_fully_connected_arm32_sdot.cc
++++ b/tflite/kernels/internal/optimized/4bit/neon_fully_connected_arm32_sdot.cc
+@@ -21,7 +21,11 @@
+ 
+ #include "tflite/kernels/internal/optimized/4bit/neon_fully_connected_impl.h"
+ 
++#if defined(__clang__)
+ #define DOTPROD_ATTRIBUTE __attribute__((target("dotprod")))
++#else
++#define DOTPROD_ATTRIBUTE __attribute__((target("+dotprod")))
++#endif
+ 
+ namespace tflite {
+ namespace optimized_4bit {
