@@ -1,0 +1,33 @@
+--- a/build_config/BUILD.bazel
++++ b/build_config/BUILD.bazel
+@@ -174,13 +174,12 @@
+ 
+ config_setting(
+     name = "emscripten",
+-    values = {"crosstool_top": "@emsdk//emscripten_toolchain:everything"},
++    values = {"cpu": "wasm"},
+ )
+ 
+ config_setting(
+     name = "emscripten_wasm",
+     values = {
+-        "crosstool_top": "@emsdk//emscripten_toolchain:everything",
+         "cpu": "wasm",
+     },
+ )
+@@ -188,7 +187,6 @@
+ config_setting(
+     name = "emscripten_wasmsimd",
+     values = {
+-        "crosstool_top": "@emsdk//emscripten_toolchain:everything",
+         "cpu": "wasm",
+         "features": "wasm_simd",
+     },
+@@ -197,7 +195,6 @@
+ config_setting(
+     name = "emscripten_wasmrelaxedsimd",
+     values = {
+-        "crosstool_top": "@emsdk//emscripten_toolchain:everything",
+         "cpu": "wasm",
+         "features": "wasm_relaxed_simd",
+     },

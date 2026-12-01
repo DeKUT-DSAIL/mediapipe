@@ -178,6 +178,13 @@ http_archive(
 # v2.21.0 pin's own XNNPACK version had.
 http_archive(
     name = "XNNPACK",
+    patch_args = ["-p1"],
+    patches = [
+        # Allow XNNPACK's emscripten / emscripten_wasmsimd config_settings to
+        # match under Bzlmod emsdk (platform-based toolchain resolution) instead
+        # of requiring legacy --crosstool_top=@emsdk//emscripten_toolchain:everything.
+        "@//third_party:xnnpack_wasm_bzlmod.diff",
+    ],
     # `curl -L <url> | shasum -a 256`
     sha256 = "13ae01126b6d4a8b6769433c2a942d6204a3f97157d9c83d79cbfeec1041398c",
     strip_prefix = "XNNPACK-53a1797ba4360cbde068f2a984652be0f0b7b6fe",

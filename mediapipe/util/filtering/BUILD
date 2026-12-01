@@ -45,6 +45,7 @@ cc_library(
     name = "one_euro_filter",
     srcs = ["one_euro_filter.cc"],
     hdrs = ["one_euro_filter.h"],
+    visibility = ["//visibility:public"],
     deps = [
         ":low_pass_filter",
         "@com_google_absl//absl/log:absl_log",

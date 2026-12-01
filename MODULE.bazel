@@ -1,10 +1,12 @@
 module(name = "mediapipe")
 
-bazel_dep(name = "bazel_skylib", version = "1.8.2")
+bazel_dep(name = "bazel_skylib", version = "1.9.0")
 bazel_dep(name = "platforms", version = "0.0.11")
 bazel_dep(name = "emsdk", version = "4.0.13")
 single_version_override(
     module_name = "emsdk",
+    patch_strip = 1,
+    patches = ["//third_party:emsdk_link_wrapper_cmake.diff"],
     version = "4.0.13",
 )
 single_version_override(
@@ -92,7 +94,7 @@ rules_ts_ext.deps(
 )
 use_repo(rules_ts_ext, "npm_typescript")
 
-bazel_dep(name = "rules_nodejs", version = "6.3.0")
+bazel_dep(name = "rules_nodejs", version = "6.3.2")
 
 node = use_extension("@rules_nodejs//nodejs:extensions.bzl", "node")
 node.toolchain(node_version = "20.14.0")

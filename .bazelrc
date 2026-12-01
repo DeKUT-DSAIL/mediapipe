@@ -10,6 +10,7 @@ common --experimental_repo_remote_exec
 common --noincompatible_enable_android_toolchain_resolution
 
 # Basic build settings
+common --repo_env=HERMETIC_PYTHON_VERSION=3.12
 build --repo_env=RULES_PYTHON_IGNORE_ROOT_USER_ERROR=1
 build --jobs 128
 build --define='absl=1'  # for gtest
@@ -26,6 +27,7 @@ build:android --host_cxxopt=-std=c++20
 build:linux --cxxopt=-std=c++20
 build:linux --host_cxxopt=-std=c++20
 build:linux --copt=-w
+build:linux --host_copt=-w
 build:linux --define=xnn_enable_avx512amx=false
 
 # windows
@@ -130,16 +132,21 @@ try-import %workspace%/.configure.bazelrc
 
 # This bazelrc file can be used for user-specific custom build settings.
 try-import %workspace%/.user.bazelrc
-# WebAssembly (Emscripten) Config
+# WebAssembly (Emscripten) Config — single-threaded + WASM SIMD (runs in a Web Worker).
+# MediaPipe's CalculatorGraph forces single-threaded execution under __EMSCRIPTEN__
+# (use_application_thread = true), so avoiding -pthread eliminates SharedArrayBuffer /
+# COOP+COEP requirements and main-thread deadlocks while keeping full XNNPACK SIMD speed.
 build:wasm --platforms=@emsdk//:platform_wasm
 build:wasm --cpu=wasm
+build:wasm --features=wasm_simd
+build:wasm --linkopt=-no-pthread
 build:wasm --copt=-D__linux__
 build:wasm --copt=-D__NR_gettid=224
 build:wasm --copt=-DSYS_gettid=224
-build:wasm --copt=-Dsyscall(x)=-1
-build:wasm --copt=-pthread
-build:wasm --linkopt=-pthread
-build:wasm --define=MEDIAPIPE_DISABLE_OPENCV=1
+build:wasm --define=MEDIAPIPE_DISABLE_GPU=1
+build:wasm --define=OPENCV=source
+build:wasm --define=MEDIAPIPE_DISABLE_OPENCV=0
 build:wasm --per_file_copt=.*external/pthreadpool/.*@-U__linux__
 build:wasm --per_file_copt=.*external/cpuinfo/.*@-U__linux__
 build:wasm --per_file_copt=.*absl/.*@-U__linux__
+build:wasm --per_file_copt=.*glog/.*@-Dsyscall\(x\)=-1

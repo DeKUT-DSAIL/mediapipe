@@ -26,6 +26,7 @@ package(default_visibility = ["//visibility:public"])
 
 exports_files([
     "LICENSE",
+    "emsdk_link_wrapper_cmake.diff",
     "requirements_lock.txt",
     "requirements_lock_3_10.txt",
     "requirements_lock_3_11.txt",
@@ -69,6 +70,15 @@ cc_library(
 
 config_setting(
     name = "opencv_source_build",
+    define_values = {
+        "OPENCV": "source",
+    },
+    visibility = ["//visibility:public"],
+)
+
+config_setting(
+    name = "opencv_wasm_source_build",
+    constraint_values = ["@platforms//cpu:wasm32"],
     define_values = {
         "OPENCV": "source",
     },
@@ -122,6 +132,7 @@ config_setting(
 alias(
     name = "opencv",
     actual = select({
+        ":opencv_wasm_source_build": ":opencv_cmake_wasm",
         ":opencv_source_build": ":opencv_cmake",
         ":opencv_ios_sim_arm64_source_build": "@ios_opencv_source//:opencv",
         ":opencv_ios_arm64_source_build": "@ios_opencv_source//:opencv",
@@ -253,6 +264,63 @@ cmake(
         "libopencv_%s.a" % module
         for module in OPENCV_MODULES
     ] if not OPENCV_SHARED_LIBS else None,
+)
+
+# Minimal WASM OpenCV build: Web graphs only use core + imgproc
+# (ImageToTensorCalculator crop/resize/warpAffine), skipping calib3d,
+# features2d, highgui, video, videoio, and imgcodecs for faster builds and
+# smaller .wasm binaries.
+OPENCV_WASM_MODULES = [
+    "imgproc",
+    "core",
+]
+
+cmake(
+    name = "opencv_cmake_wasm",
+    cache_entries = {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_SYSTEM_PROCESSOR": "wasm32",
+        "CMAKE_CXX_FLAGS": "-fexceptions -U__linux__",
+        "CMAKE_C_FLAGS": "-fexceptions -U__linux__",
+        "BUILD_LIST": ",".join(sorted(OPENCV_WASM_MODULES)),
+        "BUILD_TESTS": "OFF",
+        "BUILD_PERF_TESTS": "OFF",
+        "BUILD_EXAMPLES": "OFF",
+        "BUILD_SHARED_LIBS": "OFF",
+        "WITH_ITT": "OFF",
+        "WITH_JASPER": "OFF",
+        "WITH_JPEG": "OFF",
+        "WITH_PNG": "OFF",
+        "WITH_TIFF": "OFF",
+        "WITH_OPENEXR": "OFF",
+        "WITH_OPENCL": "OFF",
+        "WITH_WEBP": "OFF",
+        "WITH_1394": "OFF",
+        "WITH_GTK": "OFF",
+        "WITH_FFMPEG": "OFF",
+        "WITH_GSTREAMER": "OFF",
+        "WITH_V4L": "OFF",
+        "WITH_IPP": "OFF",
+        "BUILD_opencv_apps": "OFF",
+        "CV_ENABLE_INTRINSICS": "OFF",
+        "CV_DISABLE_OPTIMIZATION": "ON",
+        "CPU_BASELINE": "",
+        "CPU_DISPATCH": "",
+        "CPU_BASELINE_DISABLE": "SSE,SSE2,SSE3,SSSE3,SSE4_1,SSE4_2,POPCNT,AVX,AVX2,FP16,FMA3",
+        "WITH_EIGEN": "ON",
+        "WITH_PTHREADS": "OFF",
+        "WITH_PTHREADS_PF": "OFF",
+        "OPENCV_SKIP_VISIBILITY_HIDDEN": "ON",
+        "OPENCV_SKIP_PYTHON_LOADER": "ON",
+        "BUILD_opencv_python": "OFF",
+        "ENABLE_CCACHE": "OFF",
+    },
+    lib_source = "@opencv//:all",
+    linkopts = [],
+    out_static_libs = [
+        "libopencv_%s.a" % module
+        for module in OPENCV_WASM_MODULES
+    ],
 )
 
 alias(
