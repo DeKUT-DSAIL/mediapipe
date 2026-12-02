@@ -1,0 +1,15 @@
+diff --git a/absl/container/internal/raw_hash_set.h b/absl/container/internal/raw_hash_set.h
+--- a/absl/container/internal/raw_hash_set.h
++++ b/absl/container/internal/raw_hash_set.h
+@@ -226,7 +226,11 @@
+ #endif
+ 
+ #ifdef __BMI2__
++#if defined(__GNUC__) && !defined(__clang__)
++#include <x86intrin.h>
++#else
+ #include <bmi2intrin.h>
++#endif
+ #endif  // __BMI2__
+ 
+ namespace absl {
