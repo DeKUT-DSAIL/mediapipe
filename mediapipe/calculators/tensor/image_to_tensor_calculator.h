@@ -64,7 +64,7 @@ inline constexpr absl::string_view kImageToTensorNodeName =
 //       }
 //     }
 //   }
-struct ImageToTensorNode : Node<kImageToTensorNodeName> {
+struct ImageToTensorNode : Node<"ImageToTensorCalculator"> {
   template <typename S>
   struct Contract {
     // Image[ImageFormat::SRGB / SRGBA, GpuBufferFormat::kBGRA32] or
