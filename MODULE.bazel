@@ -66,7 +66,10 @@ bazel_dep(name = "abseil-cpp", repo_name = "com_google_absl")
 archive_override(
     module_name = "abseil-cpp",
     patch_strip = 1,
-    patches = ["//third_party:abseil_gcc_x86intrin.diff"],
+    patches = [
+        "//third_party:abseil_gcc_x86intrin.diff",
+        "//third_party:abseil_msvc_incomplete_variant.diff",
+    ],
     strip_prefix = "abseil-cpp-20260526.0",
     urls = ["https://github.com/abseil/abseil-cpp/releases/download/20260526.0/abseil-cpp-20260526.0.tar.gz"],
 )
