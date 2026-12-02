@@ -22,7 +22,9 @@
 #include "google/protobuf/descriptor.pb.h"
 #include "google/protobuf/descriptor_database.h"
 #include "google/protobuf/dynamic_message.h"
+#if !defined(_MSC_VER) || defined(HAVE_ZLIB)
 #include "google/protobuf/io/gzip_stream.h"
+#endif
 #include "google/protobuf/io/zero_copy_stream_impl.h"
 #include "google/protobuf/message.h"
 #include "mediapipe/framework/port.h"

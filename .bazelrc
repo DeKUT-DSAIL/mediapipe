@@ -40,6 +40,7 @@ build:windows --conlyopt=/experimental:c11atomics
 build:windows --host_conlyopt=/std:c11
 build:windows --host_conlyopt=/experimental:c11atomics
 build:windows --copt=/w
+build:windows --host_copt=/w
 # For using M_* math constants on Windows with MSVC.
 build:windows --copt=/D_USE_MATH_DEFINES
 build:windows --host_copt=/D_USE_MATH_DEFINES
